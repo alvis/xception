@@ -26,7 +26,7 @@ jobs:
       # create the GitHub prerelease and upload its tarball
       contents: write
     # NOTE: pinned to an unreleased presetter commit; move the pin to @v10.0.0 once presetter v10.0.0 is released
-    uses: alvis/presetter/.github/workflows/preview.yaml@c235d3b98a6e389e6207cb0ff4667b5f07473901
+    uses: alvis/presetter/.github/workflows/preview.yaml@c0b04be6d93f1aa215c3c67fdb23af260043e4b7
     with:
       phase: ${{ inputs.phase }}
       dry-run: ${{ inputs.dry-run }}
