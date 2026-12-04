@@ -184,7 +184,8 @@ workflow: a full release publishes the package to npm with provenance, while a p
 attached and publishes nothing to npm.
 
 ```shell
-# push the release commit and its tag; the tag is lightweight, so --follow-tags would leave it behind
+# push the release commit and its tag, v<version>-rc.1 for a pre-release; the tag is lightweight, so --follow-tags
+# would leave it behind
 $ git push --atomic origin HEAD v<version>
 
 # full release: publishes to npm
