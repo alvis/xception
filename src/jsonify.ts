@@ -15,7 +15,7 @@
 
 import type { JsonObject, JsonValue } from 'type-fest';
 
-const JSONIFIABLE_TYPES = ['boolean', 'number', 'string', 'object'];
+const JSONIFIABLE_TYPES = new Set(['boolean', 'number', 'string', 'object']);
 
 /**
  * convert a value to a printable value
@@ -62,18 +62,18 @@ function jsonifyWithPath(
 ): JsonValue {
   if (Array.isArray(value)) {
     return jsonifyArrayWithPath(value, processed, paths);
-  } else if (typeof value === 'object' && value !== null) {
+  }
+
+  if (typeof value === 'object' && value !== null) {
     return jsonifyObjectWithPath(value, processed, paths);
-  } else if (
-    typeof value === 'boolean' ||
+  }
+
+  return typeof value === 'boolean' ||
     typeof value === 'number' ||
     typeof value === 'string' ||
     value === null
-  ) {
-    return value;
-  }
-
-  return `[typeof ${typeof value}]`;
+    ? value
+    : `[typeof ${typeof value}]`;
 }
 
 /**
@@ -94,7 +94,7 @@ function jsonifyArrayWithPath(
   return value.map(
     (value, key) =>
       circularReference(value, processed, paths) ??
-      jsonifyWithPath(value, processed, [...paths, `${key}`]),
+      jsonifyWithPath(value, processed, [...paths, String(key)]),
   );
 }
 
@@ -118,25 +118,25 @@ function jsonifyObjectWithPath(
   if (typeof toJSON === 'function') {
     // use the toJSON method if available
     return toJSON.apply(value) as JsonObject;
-  } else {
-    const properties = Object.fromEntries(
-      Object.entries(value)
-        // ignore function, symbols etc.
-        .filter(([_key, value]) => JSONIFIABLE_TYPES.includes(typeof value))
-        .map(([key, value]) => [
-          key,
-          circularReference(value, processed, paths) ??
-            jsonifyWithPath(value, processed, [...paths, key]),
-        ]),
-    );
-
-    return value instanceof Error
-      ? {
-          ...properties,
-          message: value.message,
-          name: value.name,
-          stack: value.stack!,
-        }
-      : properties;
   }
+
+  const properties = Object.fromEntries(
+    Object.entries(value)
+      // ignore function, symbols etc.
+      .filter(([_key, value]) => JSONIFIABLE_TYPES.has(typeof value))
+      .map(([key, value]) => [
+        key,
+        circularReference(value, processed, paths) ??
+          jsonifyWithPath(value, processed, [...paths, key]),
+      ]),
+  );
+
+  return value instanceof Error
+    ? {
+        ...properties,
+        message: value.message,
+        name: value.name,
+        stack: value.stack!,
+      }
+    : properties;
 }

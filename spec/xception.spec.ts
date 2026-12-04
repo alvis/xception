@@ -51,7 +51,7 @@ describe('fn:xceptionalize', () => {
       expect(result).toBeInstanceOf(Xception);
       expect(result.name).toEqual(expectedName);
       expect(result.message).toEqual(expectedMessage);
-      expect(result.stack).toEqual(error.stack);
+      expect(result.stack).toEqual((error as Error).stack);
       expect(result[$meta]).toEqual(expectedMeta);
       expect(result.cause).toEqual(error);
       expect(result[$severity]).toEqual('error');

@@ -166,7 +166,7 @@ export class Xception<
     return (
       typeof instance === 'object' &&
       instance !== null &&
-      Symbol.for('xception') in instance
+      Object.hasOwn(instance, XCEPTION)
     );
   }
 
@@ -196,14 +196,19 @@ export class Xception<
    * @returns a jsonifiable object
    */
   public toJSON(): JsonObject {
+    const code = this[$code];
+    const namespace = this[$namespace];
+    const rawCause = this[$cause];
+    const cause = rawCause ? jsonify(rawCause) : undefined;
+
     return {
       severity: this[$severity],
-      ...(this[$code] !== undefined ? { code: this[$code] } : {}),
-      ...(this[$namespace] ? { namespace: this[$namespace] } : {}),
+      ...(code !== undefined && { code }),
+      ...(namespace && { namespace }),
       name: this.name,
       message: this.message,
       stack: this.stack!,
-      ...(this[$cause] ? { cause: jsonify(this[$cause]) } : {}),
+      ...(cause !== undefined && { cause }),
       meta: jsonify(this[$meta]),
       tags: this[$tags],
     };
@@ -225,17 +230,13 @@ function fromJson(
   assertSerializedError(json);
 
   const maxDepth = normalizeMaxDepth(options?.maxDepth);
-  const rawCause = 'cause' in json ? json.cause : undefined;
+  const rawCause = json.cause;
   const cause =
-    rawCause === null || rawCause === undefined
-      ? undefined
-      : typeof rawCause === 'string'
-        ? new Error(rawCause)
-        : !isJsonObject(rawCause)
-          ? undefined
-          : depth >= maxDepth
-            ? undefined
-            : fromJson(rawCause, options, depth + 1);
+    typeof rawCause === 'string'
+      ? new Error(rawCause)
+      : isJsonObject(rawCause) && depth < maxDepth
+        ? fromJson(rawCause, options, depth + 1)
+        : undefined;
   const defaults: XceptionOptions = {
     cause,
     namespace: readOptionalString(json.namespace),
