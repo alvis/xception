@@ -120,9 +120,7 @@ function computeDefaults<
 
   const severity =
     options?.severity ??
-    (exception instanceof Xception
-      ? (exception[$severity] as Severity | undefined)
-      : undefined) ??
+    (exception instanceof Xception ? exception[$severity] : undefined) ??
     'error';
 
   const code = options?.code;

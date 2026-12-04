@@ -19,14 +19,8 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest]
-        node: ['22', '23', '24', '26']
+        node: ['22', '24', '26']
     uses: alvis/presetter/.github/workflows/quality.yaml@v10.0.0
     with:
       runner: ${{ matrix.os }}
       node-version: ${{ matrix.node }}
-      # no typecheck script; the build's tsc type checks the source
-      typecheck-script: build
-      # NOTE: presetter 9's `run` passes on the `--` from pnpm, so vitest ignores the `--coverage` and `--changed` added
-      #       after it; this script collects coverage itself and always tests in full. Drop this input after moving to
-      #       presetter v10, whose default `test` run gets `--coverage` correctly
-      unit-test-script: test:coverage

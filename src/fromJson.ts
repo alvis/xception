@@ -68,7 +68,7 @@ export function readOptionalString(value: unknown): string | undefined {
  * @returns a plain object or an empty object fallback
  */
 export function readMeta(value: unknown): Record<string, unknown> {
-  return isJsonObject(value) ? (value as Record<string, unknown>) : {};
+  return isJsonObject(value) ? value : {};
 }
 
 /**
@@ -108,11 +108,9 @@ export function readCode(value: unknown): number | string | undefined {
  * @returns the safe max depth used during recursive deserialization
  */
 export function normalizeMaxDepth(value: number | undefined): number {
-  if (typeof value !== 'number' || !Number.isFinite(value)) {
-    return DEFAULT_MAX_DEPTH;
-  }
-
-  return Math.max(0, Math.floor(value));
+  return typeof value !== 'number' || !Number.isFinite(value)
+    ? DEFAULT_MAX_DEPTH
+    : Math.max(0, Math.floor(value));
 }
 
 /**

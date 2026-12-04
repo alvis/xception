@@ -21,6 +21,8 @@ import { $cause, $code, $meta, $namespace, $severity, $tags } from '#symbols';
 
 import type { JsonObject } from 'type-fest';
 
+import type { XceptionOptions } from '#base';
+
 class NewError extends Xception {
   constructor(options?: { cause?: unknown }) {
     super('new error', { ...options, tags: ['new'] });
@@ -39,7 +41,7 @@ function createSerializedError(
     tags: [],
     stack: `Xception: ${message}`,
     ...overrides,
-  } as JsonObject;
+  };
 }
 
 function createSerializedChain(depth: number): JsonObject {
@@ -150,7 +152,7 @@ describe('cl:Xception', () => {
         severity: 'panic',
         code: true,
         cause: [],
-      } as unknown as JsonObject);
+      });
 
       expect(revived.name).toEqual('Xception');
       expect(revived.stack).toContain('Xception: partial');
@@ -198,14 +200,10 @@ describe('cl:Xception', () => {
     });
 
     it('should throw TypeError when message is missing or invalid', () => {
-      expect(() =>
-        Xception.fromJSON({ name: 'Broken' } as JsonObject),
-      ).toThrowError(
+      expect(() => Xception.fromJSON({ name: 'Broken' })).toThrowError(
         new TypeError('Xception.fromJSON expects "message" to be a string'),
       );
-      expect(() =>
-        Xception.fromJSON({ message: 404 } as unknown as JsonObject),
-      ).toThrowError(
+      expect(() => Xception.fromJSON({ message: 404 })).toThrowError(
         new TypeError('Xception.fromJSON expects "message" to be a string'),
       );
     });
@@ -271,7 +269,10 @@ describe('cl:Xception', () => {
       const revived = Xception.fromJSON(original.toJSON(), {
         reviver: (json, defaults) =>
           json.name === 'AuthError'
-            ? new AuthError(json.message as string, defaults)
+            ? new AuthError(
+                json.message as string,
+                defaults as XceptionOptions<{ scope: string }>,
+              )
             : undefined,
       });
 

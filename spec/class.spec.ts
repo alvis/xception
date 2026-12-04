@@ -53,7 +53,7 @@ describe('fn:createXceptionClass', () => {
         severity: 'warning',
       }),
     );
-    expect(error.stack?.split('\n')[0]).toEqual('NotFoundError: missing');
+    expect(error.stack?.split('\n', 1)[0]).toEqual('NotFoundError: missing');
     expect(NotFoundError.brand).toEqual(Symbol.for('xception.NotFoundError'));
     expect('getBrands' in error).toBe(false);
     expect((error as unknown as { [$brands](): string[] })[$brands]()).toEqual([
