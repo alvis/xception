@@ -18,15 +18,12 @@ on:
 
 jobs:
   release:
-    # the release event cannot filter by tag, so the job does
-    if: ${{ github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v') }}
     permissions:
       # upload tarballs, rewrite the release note and prune pre-releases
       contents: write
       # npm trusted publishing and provenance
       id-token: write
-    # NOTE: pinned to an unreleased presetter commit; move the pin to @v10.0.0 once presetter v10.0.0 is released
-    uses: alvis/presetter/.github/workflows/release.yaml@c0b04be6d93f1aa215c3c67fdb23af260043e4b7
+    uses: alvis/presetter/.github/workflows/release.yaml@v10.0.0
     with:
       # empty on a release event, which then takes the event's own release
       tag: ${{ inputs.tag }}

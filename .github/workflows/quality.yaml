@@ -20,8 +20,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
         node: ['22', '23', '24', '26']
-    # NOTE: pinned to an unreleased presetter commit; move the pin to @v10.0.0 once presetter v10.0.0 is released
-    uses: alvis/presetter/.github/workflows/quality.yaml@c0b04be6d93f1aa215c3c67fdb23af260043e4b7
+    uses: alvis/presetter/.github/workflows/quality.yaml@v10.0.0
     with:
       runner: ${{ matrix.os }}
       node-version: ${{ matrix.node }}
