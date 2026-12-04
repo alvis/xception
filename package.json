@@ -58,18 +58,18 @@
     "typecheck": "run typecheck --"
   },
   "dependencies": {
-    "type-fest": "^5.8.0"
+    "type-fest": "^6.0.3"
   },
   "devDependencies": {
     "@presetter/preset-esm": "^10.0.0",
     "@presetter/preset-strict": "^10.0.0",
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
     "presetter": "^10.0.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },
-  "packageManager": "pnpm@11.14.0",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
   },

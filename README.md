@@ -530,7 +530,7 @@ These symbols provide direct access to Xception's protected internals. They exis
 | Requirement       | Value                                                                                     |
 | ----------------- | ----------------------------------------------------------------------------------------- |
 | **Node.js**       | ≥ 18.18                                                                                   |
-| **TypeScript**    | 5.x+                                                                                      |
+| **TypeScript**    | 5.9+                                                                                      |
 | **Module format** | ESM only                                                                                  |
 | **Browsers**      | Modern browsers                                                                           |
 | **Dependencies**  | [`type-fest`](https://github.com/sindresorhus/type-fest) (types only — zero runtime cost) |
@@ -645,7 +645,7 @@ We aim to respond within 48 hours and patch as quickly as possible.
 
 | Issue                                     | Solution                                                                                                    |
 | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **TypeScript errors**                     | Ensure TypeScript 5.x+ and `"moduleResolution": "bundler"` or `"node16"` in tsconfig                        |
+| **TypeScript errors**                     | Ensure TypeScript 5.9+ and `"moduleResolution": "bundler"` or `"node16"` in tsconfig                        |
 | **Cannot import (CJS)**                   | xception v9 is ESM-only; use dynamic `import()` in CommonJS or migrate to ESM                               |
 | **Tags not inherited**                    | Tag inheritance only works when `cause` is an `Xception` instance, not a plain `Error`                      |
 | **`toJSON()` missing properties**         | Only metadata in `meta` is serialized; use `meta` for custom data, not ad-hoc error properties              |
