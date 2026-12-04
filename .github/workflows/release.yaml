@@ -1,39 +1,32 @@
-name: release
+name: Release
 
+# publishes the GitHub release a maintainer publishes on a v* tag, through presetter's own release workflow: a
+# pre-release gets its tarballs attached, a full release goes to npm with provenance; both get their note rewritten
+# from the changelog
+# NOTE: npm trusted publishing checks this calling workflow's file name, so keep it release.yaml
+# NOTE: no `push: tags`, as publishing a release on a new tag fires that too and would publish twice
 on:
-  push:
-    tags:
-      - v*
+  release:
+    types: [published]
+  # reruns the publish of a release already published, e.g. after a partial npm publish; work already done is skipped
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: v* tag of a published GitHub release to publish again
+        type: string
+        required: true
+
 jobs:
   release:
-    runs-on: ubuntu-latest
     permissions:
+      # upload tarballs, rewrite the release note and prune pre-releases
       contents: write
+      # npm trusted publishing and provenance
       id-token: write
-    steps:
-      - name: checkout
-        uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-      - name: install pnpm
-        uses: pnpm/action-setup@v6
-      - name: use node lts
-        uses: actions/setup-node@v6
-        with:
-          node-version: lts/*
-          registry-url: https://registry.npmjs.org
-      - name: install dependencies
-        run: pnpm install
-      - name: publish GitHub release
-        run: |
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            echo "GitHub release $GITHUB_REF_NAME already exists"
-          else
-            release_notes_file="$RUNNER_TEMP/release-notes.md"
-            npx run release:notes -- --output "$release_notes_file"
-            gh release create "$GITHUB_REF_NAME" --verify-tag --notes-file "$release_notes_file"
-          fi
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: release to npm
-        run: pnpm publish --access public --provenance --no-git-checks
+    uses: alvis/presetter/.github/workflows/release.yaml@v10.0.0
+    with:
+      # empty on a release event, which then takes the event's own release
+      tag: ${{ inputs.tag }}
+    secrets:
+      # trusted publishing goes first; the token covers only what it cannot do, such as a package's first version
+      NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}

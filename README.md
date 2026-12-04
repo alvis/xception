@@ -5,7 +5,7 @@
 # xception
 
 [![npm](https://img.shields.io/npm/dm/xception?style=flat-square)](https://www.npmjs.com/package/xception)
-[![build](https://img.shields.io/github/actions/workflow/status/alvis/xception/main.yaml?branch=master&style=flat-square)](https://github.com/alvis/xception/actions/workflows/main.yaml)
+[![build](https://img.shields.io/github/actions/workflow/status/alvis/xception/quality.yaml?branch=master&style=flat-square)](https://github.com/alvis/xception/actions/workflows/quality.yaml)
 [![dependencies](https://img.shields.io/librariesio/release/npm/xception?style=flat-square)](https://libraries.io/npm/xception)
 [![license](https://img.shields.io/github/license/alvis/xception.svg?style=flat-square)](https://github.com/alvis/xception/blob/master/LICENSE)
 
@@ -401,9 +401,9 @@ interface XceptionOptions<
 
 #### Static Methods
 
-| Method                         | Returns    | Description                               |
-| ------------------------------ | ---------- | ----------------------------------------- |
-| `fromJSON(json, options?)`     | `Xception` | Rehydrate a serialized error graph to runtime instances |
+| Method                     | Returns    | Description                                             |
+| -------------------------- | ---------- | ------------------------------------------------------- |
+| `fromJSON(json, options?)` | `Xception` | Rehydrate a serialized error graph to runtime instances |
 
 ```ts
 interface FromJSONOptions {
@@ -452,10 +452,7 @@ function createXceptionClass<
 
 type XceptionConstructor<
   Meta extends Record<string, unknown> = Record<string, unknown>,
-> = new (
-  message: string,
-  options?: XceptionOptions<Meta>,
-) => Xception<Meta>;
+> = new (message: string, options?: XceptionOptions<Meta>) => Xception<Meta>;
 
 interface CreateXceptionClassOptions<
   Meta extends Record<string, unknown> = Record<string, unknown>,
@@ -482,10 +479,7 @@ type Options<Meta extends Record<string, unknown>> = {
   severity?: 'fatal' | 'error' | 'warning' | 'info' | 'debug';
   code?: number | string;
   /** Custom factory for producing Xception subclasses */
-  factory?: (
-    message: string,
-    options: XceptionOptions<Meta>,
-  ) => Xception<Meta>;
+  factory?: (message: string, options: XceptionOptions<Meta>) => Xception<Meta>;
 };
 ```
 

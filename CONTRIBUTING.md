@@ -172,9 +172,28 @@ We follow semantic versioning and a release can be triggered by running the foll
 ```shell
 # release as a stable version
 $ npm run release
+
+# release as a pre-release, which needs a suffixed version
+$ VERSION=<version>-rc.1 npm run release
 ```
 
 **NOTE**:
 Upon releasing, automatically a versioning tag is issued and the change logs got updated.
-When the commit is pushed to the origin, the automated CI/CD system will then
-publish the package to npm automatically without any manual intervention.
+Pushing the commit and its tag publishes nothing by itself. Publishing a GitHub release on the tag starts the release
+workflow: a full release publishes the package to npm with provenance, while a pre-release gets its packed tarball
+attached and publishes nothing to npm.
+
+```shell
+# push the release commit and its tag, v<version>-rc.1 for a pre-release; the tag is lightweight, so --follow-tags
+# would leave it behind
+$ git push --atomic origin HEAD v<version>
+
+# full release: publishes to npm
+$ gh release create v<version> --verify-tag --title v<version> --notes ''
+
+# pre-release on a suffixed tag: attaches the tarball only
+$ gh release create v<version>-rc.1 --verify-tag --prerelease --title v<version>-rc.1 --notes ''
+```
+
+To rerun the publish of a release already published, for example after a partial npm publish, run
+`gh workflow run release.yaml -f tag=v<version>`.
